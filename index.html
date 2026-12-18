@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rock Tea</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #e5e7eb; display: flex; justify-content: center; margin: 0; }
+    .app-shell { width: 100%; max-width: 440px; min-height: 100vh; background: #f6f7f9; position: relative; overflow-x: hidden; padding-bottom: 76px; box-shadow: 0 0 25px rgba(0,0,0,0.12); }
+    .bg-crimson { background-color: #c1122e; }
+    .text-crimson { color: #c1122e; }
+    .border-crimson { border-color: #c1122e; }
+    .dashed-divider { border-bottom: 1px dashed rgba(255,255,255,0.45); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- SPLASH LOADING SCREEN -->
+  <div id="splashScreen" class="fixed inset-0 z-[100] bg-crimson flex flex-col items-center justify-center text-white max-w-[440px] mx-auto transition-opacity duration-500">
+    <div class="w-24 h-24 rounded-full bg-white flex flex-col items-center justify-center shadow-xl mb-4">
+      <i data-lucide="coffee" class="w-10 h-10 text-crimson"></i>
+      <span class="text-crimson font-bold text-xs tracking-wide mt-0.5">Rock Tea</span>
+    </div>
+    <h1 class="text-2xl font-bold tracking-wide">Rock Tea</h1>
+    <p class="text-red-100 text-sm mt-1">লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
+    <div class="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin mt-6"></div>
+  </div>
+
+  <!-- AUTH SCREEN (LOGIN / SIGNUP) -->
+  <div id="authScreen" class="hidden min-h-screen bg-white flex flex-col justify-between p-6">
+    <div>
+      <div class="flex flex-col items-center mt-8 mb-6">
+        <div class="w-20 h-20 rounded-full bg-crimson flex flex-col items-center justify-center text-white shadow-lg">
+          <i data-lucide="coffee" class="w-8 h-8"></i>
+          <span class="font-bold text-[10px]">Rock Tea</span>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 mt-3">Rock Tea-তে স্বাগতম</h2>
+        <p class="text-gray-500 text-sm">আপনার অ্যাকাউন্টে প্রবেশ করুন বা নতুন অ্যাকাউন্ট খুলুন</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-xl mb-5">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-lg font-semibold text-sm bg-crimson text-white transition">লগইন</button>
+        <button id="tabSignupBtn" onclick="switchAuthTab('signup')" class="py-2 rounded-lg font-semibold text-sm text-gray-600 transition">সাইন আপ</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-gray-600">মোবাইল নম্বর</label>
+          <input id="loginPhone" type="tel" required placeholder="01XXXXXXXXX" class="w-full mt-1 px-4 py-3 border rounded-xl focus:outline-none focus:border-crimson" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600">পাসওয়ার্ড</label>
+          <input id="loginPass" type="password" required placeholder="আপনার পাসওয়ার্ড লিখুন" class="w-full mt-1 px-4 py-3 border rounded-xl focus:outline-none focus:border-crimson" />
+        </div>
+        <button type="submit" class="w-full bg-crimson text-white py-3.5 rounded-xl font-bold text-base shadow-md active:scale-95 transition">লগইন করুন</button>
+        <p class="text-[11px] text-center text-gray-400">ডেমো ইউজার: <b>01577742282</b> | পাসওয়ার্ড: <b>123456</b></p>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" onsubmit="handleSignup(event)" class="hidden space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-gray-600">মোবাইল নম্বর</label>
+          <input id="signupPhone" type="tel" required placeholder="01XXXXXXXXX" class="w-full mt-1 px-4 py-3 border rounded-xl focus:outline-none focus:border-crimson" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600">পাসওয়ার্ড তৈরি করুন</label>
+          <input id="signupPass" type="password" required minlength="4" placeholder="কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড" class="w-full mt-1 px-4 py-3 border rounded-xl focus:outline-none focus:border-crimson" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-600">রেফারেল কোড (ঐচ্ছিক)</label>
+          <input id="signupRef" type="text" placeholder="যেমন: 767566" class="w-full mt-1 px-4 py-3 border rounded-xl focus:outline-none focus:border-crimson" />
+        </div>
+        <button type="submit" class="w-full bg-crimson text-white py-3.5 rounded-xl font-bold text-base shadow-md active:scale-95 transition">অ্যাকাউন্ট খুলুন</button>
+      </form>
+    </div>
+
+    <div class="text-center mt-8 space-y-2">
+      <button onclick="openTelegramModal()" class="text-xs font-bold text-crimson block mx-auto">টেলিগ্রাম গ্রুপে যুক্ত হন</button>
+      <button onclick="openAdminLoginModal()" class="text-xs font-semibold text-gray-400 hover:text-crimson underline">অ্যাডমিন প্যানেল লগইন</button>
+    </div>
+  </div>
+
+  <!-- MAIN USER APP -->
+  <div id="mainApp" class="hidden">
+
+    <!-- TAB: HOME ('প্রথম পাতা') -->
+    <div id="view-home" class="hidden p-4 space-y-4">
+      <div class="bg-crimson text-white p-5 rounded-2xl shadow-md relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-white flex flex-col items-center justify-center text-crimson shrink-0">
+              <i data-lucide="coffee" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold">Rock Tea</h2>
+              <p class="text-xs text-red-100">স্মার্ট অনলাইন ইনকাম প্ল্যাটফর্ম</p>
+            </div>
+          </div>
+          <button onclick="openTelegramModal()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Telegram
+          </button>
+        </div>
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <button onclick="openRechargeModal()" class="bg-white/20 hover:bg-white/30 py-2 rounded-xl text-xs font-semibold">রিচার্জ</button>
+          <button onclick="switchTab('withdraw')" class="bg-white/20 hover:bg-white/30 py-2 rounded-xl text-xs font-semibold">প্রত্যাহার</button>
+          <button onclick="openGiftModal()" class="bg-white/20 hover:bg-white/30 py-2 rounded-xl text-xs font-semibold">গিফট কোড</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-3 rounded-xl shadow-sm flex items-center gap-2 text-xs text-gray-700 border">
+        <i data-lucide="volume-2" class="w-4 h-4 text-crimson shrink-0"></i>
+        <marquee>স্বাগতম Rock Tea-তে! বিকাশ ও নগদ নম্বর: 01832411994। রেফার করে ২০% পর্যন্ত কমিশন আয় করুন!</marquee>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-gray-800">জনপ্রিয় প্ল্যানসমূহ</h3>
+        <button onclick="switchTab('products')" class="text-xs font-semibold text-crimson">সব দেখুন &gt;</button>
+      </div>
+      <div id="homeFeaturedProducts" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB: PRODUCTS ('পণ্য') -->
+    <div id="view-products" class="hidden p-4 space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm text-center">
+        <h2 class="text-xl font-bold text-gray-800">বিনিয়োগ পণ্য</h2>
+        <p class="text-xs text-gray-500">আপনার পছন্দের Rock Tea প্ল্যান বেছে নিন</p>
+      </div>
+      <div id="productsList" class="space-y-3"></div>
+    </div>
+
+    <!-- TAB: REFERRAL ('আমার দল') -->
+    <div id="view-referral" class="hidden space-y-4 pb-4">
+      <div class="bg-crimson text-white pt-5 pb-12 px-4 text-center rounded-b-3xl">
+        <h2 class="text-lg font-bold">আমার দল ও রেফারেল</h2>
+        <p class="text-xs text-red-100 mt-1">বন্ধুদের আমন্ত্রণ জানান এবং ৩-লেভেল কমিশন ও মাসিক বেতন আয় করুন</p>
+      </div>
+
+      <div class="px-4 -mt-9">
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden border">
+          <div class="grid grid-cols-2 text-xs font-bold">
+            <button id="refSubTab1" onclick="toggleRefSubTab(1)" class="py-3 bg-crimson text-white flex items-center justify-center gap-1">
+              <i data-lucide="users" class="w-4 h-4"></i> Direct subordinates
+            </button>
+            <button id="refSubTab2" onclick="toggleRefSubTab(2)" class="py-3 bg-red-50 text-crimson flex items-center justify-center gap-1">
+              <i data-lucide="award" class="w-4 h-4"></i> Partner & salary
+            </button>
+          </div>
+          <div class="grid grid-cols-2 divide-x p-4 text-center">
+            <div class="space-y-3 pr-2">
+              <div><div id="refCount" class="text-xl font-bold text-gray-800">0</div><div class="text-[11px] text-gray-500">Number of register</div></div>
+              <div><div id="refDepositCount" class="text-xl font-bold text-gray-800">0</div><div class="text-[11px] text-gray-500">Deposit number</div></div>
+              <div><div id="refCommission" class="text-xl font-bold text-crimson">৳0</div><div class="text-[11px] text-gray-500">Deposit commission</div></div>
+            </div>
+            <div class="space-y-3 pl-2">
+              <div><div id="refTarget" class="text-xl font-bold text-gray-800">0/12</div><div class="text-[11px] text-gray-500">Monthly target</div></div>
+              <div><div class="text-xl font-bold text-gray-800">৳0</div><div class="text-[11px] text-gray-500">Partner bonus</div></div>
+              <div><div class="text-xl font-bold text-crimson">৳4,300</div><div class="text-[11px] text-gray-500">Monthly salary target</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-2">
+          <div class="text-[11px] text-gray-600 font-semibold mb-1">আপনার ইউনিক রেফারেল লিংক:</div>
+          <div id="userRefLinkText" class="text-xs font-mono text-crimson break-all"></div>
+        </div>
+        <button onclick="copyRefLink()" class="w-full bg-crimson text-white py-3.5 rounded-full font-bold text-sm shadow-md flex items-center justify-center gap-2 active:scale-95 transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i> INVITATION LINK কপি করুন
+        </button>
+      </div>
+
+      <div class="px-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-gray-800 text-sm">% ৩-লেভেল রেফারেল কমিশন</h3>
+            <span class="text-[11px] font-bold bg-red-50 text-crimson px-2 py-0.5 rounded-full">A · B · C</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-amber-800">A Level</div>
+              <div class="text-2xl font-bold text-crimson my-1">20%</div>
+              <div class="text-[10px] text-gray-500 leading-tight">১ম লেভেল ডাইরেক্ট মেম্বার</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-amber-800">B Level</div>
+              <div class="text-2xl font-bold text-crimson my-1">3%</div>
+              <div class="text-[10px] text-gray-500 leading-tight">২য় লেভেল টিম মেম্বার</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-amber-800">C Level</div>
+              <div class="text-2xl font-bold text-crimson my-1">1%</div>
+              <div class="text-[10px] text-gray-500 leading-tight">৩য় লেভেল টিম মেম্বার</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border">
+          <h3 class="font-bold text-gray-800 text-sm mb-2">আপনার রেফারে যুক্ত সদস্য তালিকা</h3>
+          <div id="referredUsersList" class="text-xs text-gray-500 space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: WITHDRAW ('প্রত্যাহার') -->
+    <div id="view-withdraw" class="hidden p-4 space-y-4">
+      <div class="flex items-center gap-2 mb-1">
+        <button onclick="switchTab('profile')" class="p-2 rounded-full bg-white shadow-sm"><i data-lucide="arrow-left" class="w-5 h-5 text-gray-700"></i></button>
+        <h2 class="text-lg font-bold text-gray-800">উত্তোলন (প্রত্যাহার)</h2>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="wdMethodBkash" onclick="selectWithdrawMethod('bKash')" class="p-4 rounded-2xl border-2 border-amber-500 bg-amber-100/70 flex flex-col items-center gap-1 transition">
+          <div class="w-10 h-10 rounded-xl bg-pink-600 text-white font-bold flex items-center justify-center text-sm">bK</div>
+          <span class="font-bold text-sm text-gray-800">bKash</span>
+        </button>
+        <button id="wdMethodNagad" onclick="selectWithdrawMethod('Nagad')" class="p-4 rounded-2xl border-2 border-gray-200 bg-white flex flex-col items-center gap-1 transition">
+          <div class="w-10 h-10 rounded-xl bg-orange-600 text-white font-bold flex items-center justify-center text-sm">নগদ</div>
+          <span class="font-bold text-sm text-gray-800">Nagad</span>
+        </button>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="wdBadge" class="w-9 h-9 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center">bK</div>
+          <div>
+            <div id="wdLabel" class="text-xs font-bold text-gray-700">BKASH</div>
+            <div id="wdSavedNum" class="text-sm font-semibold text-gray-900">সেট করা হয়নি</div>
+          </div>
+        </div>
+        <button onclick="openBankModal()" class="text-crimson text-xs font-bold">Edit &gt;</button>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-4">
+        <div class="font-bold text-sm text-gray-800">উত্তোলনের পরিমাণ (Withdrawal Amount)</div>
+        <div class="grid grid-cols-4 gap-2 text-xs font-bold">
+          <button onclick="setWdAmount(160)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">160</button>
+          <button onclick="setWdAmount(500)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">500</button>
+          <button onclick="setWdAmount(1000)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">1K</button>
+          <button onclick="setWdAmount(2500)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">2.5K</button>
+          <button onclick="setWdAmount(5000)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">5K</button>
+          <button onclick="setWdAmount(10000)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">10K</button>
+          <button onclick="setWdAmount(20000)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">20K</button>
+          <button onclick="setWdAmount(50000)" class="py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-crimson">50K</button>
+        </div>
+
+        <div class="relative">
+          <span class="absolute left-4 top-3 font-bold text-crimson text-lg">৳</span>
+          <input id="wdAmountInput" oninput="updateWdCalc()" type="number" placeholder="0" class="w-full pl-9 pr-4 py-3 border-2 border-amber-200 rounded-xl text-lg font-bold focus:outline-none focus:border-crimson" />
+        </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-emerald-700 font-semibold">উত্তোলনযোগ্য ব্যালেন্স: <b id="wdAvailableBal">৳0.00</b></span>
+          <button onclick="setWdAll()" class="px-3 py-1 rounded-full border border-crimson text-crimson font-bold">All</button>
+        </div>
+
+        <div class="bg-gray-50 p-3 rounded-xl space-y-1 text-xs">
+          <div class="flex justify-between text-gray-600">
+            <span>উত্তোলন চার্জ (১০%):</span>
+            <span id="wdFeeText" class="text-red-600 font-semibold">-৳0.00</span>
+          </div>
+          <div class="flex justify-between text-gray-900 font-bold text-sm">
+            <span>প্রাপ্ত পরিমাণ (Receiving):</span>
+            <span id="wdNetText" class="text-emerald-700">৳0.00</span>
+          </div>
+        </div>
+
+        <button onclick="submitWithdraw()" class="w-full bg-crimson text-white py-3.5 rounded-xl font-bold text-base shadow-md active:scale-95 transition">উত্তোলন করুন (Withdraw)</button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs text-gray-700 space-y-2 leading-relaxed">
+        <p>• ন্যূনতম উত্তোলন: <b>৳160</b> — সর্বোচ্চ: <b>৳50,000</b>।</p>
+        <p>• প্রতিটি উত্তোলনে <b>১০% চার্জ (Fee: 10%)</b> প্রযোজ্য।</p>
+        <p>• উত্তোলন রিকোয়েস্ট অ্যাডমিন যাচাই করে আপনার বিকাশ/নগদ নম্বরে পাঠিয়ে দেবেন।</p>
+      </div>
+    </div>
+
+    <!-- TAB: NEWS ('সংবাদ') -->
+    <div id="view-news" class="hidden p-4 space-y-3">
+      <h2 class="text-lg font-bold text-gray-800">সর্বশেষ সংবাদ ও আপডেট</h2>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-1">
+        <span class="text-[10px] font-bold bg-red-50 text-crimson px-2 py-0.5 rounded">নতুন ঘোষণা</span>
+        <h3 class="font-bold text-gray-800 text-sm">Rock Tea-তে রিচার্জ ও উত্তোলন এখন আরও দ্রুত!</h3>
+        <p class="text-xs text-gray-500">আমাদের অফিশিয়াল বিকাশ ও নগদ নম্বর: 01832411994। রিচার্জের সময় সঠিক ট্রানজেকশন আইডি প্রদান করুন।</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border space-y-1">
+        <span class="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded">বোনাস</span>
+        <h3 class="font-bold text-gray-800 text-sm">প্রতি গিফট কোডে ২০ জন সদস্য বোনাস পাবেন</h3>
+        <p class="text-xs text-gray-500">অ্যাডমিন প্রদত্ত গিফট কোড 'রেড প্যাকেট রিডেম্পশন' অপশনে বসিয়ে দ্রুত বোনাস সংগ্রহ করুন।</p>
+      </div>
+    </div>
+
+    <!-- TAB: PROFILE ('আমার' - Default) -->
+    <div id="view-profile" class="p-4 space-y-4">
+      <div class="flex items-center justify-between pt-2">
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-full bg-crimson flex flex-col items-center justify-center text-white shadow-md shrink-0">
+            <i data-lucide="coffee" class="w-7 h-7"></i>
+            <span class="text-[9px] font-bold">Rock Tea</span>
+          </div>
+          <div>
+            <div id="profPhone" class="text-lg font-bold text-gray-800">8801577742282</div>
+            <div id="profId" class="text-xs text-gray-500 font-medium">ID: 767566</div>
+          </div>
+        </div>
+        <button onclick="openTelegramModal()" class="bg-white border text-crimson px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center gap-1">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> গ্রুপ
+        </button>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="bg-gray-200/80 rounded-2xl p-4 grid grid-cols-3 text-center">
+        <button onclick="openRechargeModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <div class="w-11 h-11 rounded-full bg-crimson text-white flex items-center justify-center shadow"><i data-lucide="arrow-up" class="w-5 h-5"></i></div>
+          <span class="text-xs font-bold text-gray-800">রিচার্জ</span>
+        </button>
+        <button onclick="switchTab('withdraw')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <div class="w-11 h-11 rounded-full bg-crimson text-white flex items-center justify-center shadow"><i data-lucide="arrow-down" class="w-5 h-5"></i></div>
+          <span class="text-xs font-bold text-gray-800">প্রত্যাহার</span>
+        </button>
+        <button onclick="openHistoryModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <div class="w-11 h-11 rounded-full bg-crimson text-white flex items-center justify-center shadow"><i data-lucide="wallet-cards" class="w-5 h-5"></i></div>
+          <span class="text-xs font-bold text-gray-800">তহবিলের বিবরণ</span>
+        </button>
+      </div>
+
+      <!-- 2x3 Metric Cards -->
+      <div class="grid grid-cols-2 gap-3 text-white">
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="wallet" class="w-3.5 h-3.5"></i> টপ-আপ ওয়ালেট</div>
+          <div id="statTopup" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="credit-card" class="w-3.5 h-3.5"></i> ব্যালেন্স ওয়ালেট</div>
+          <div id="statBalance" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="database" class="w-3.5 h-3.5"></i> মোট রাজস্ব</div>
+          <div id="statRevenue" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> দলের আয়</div>
+          <div id="statTeamIncome" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> আজকের আয়</div>
+          <div id="statToday" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+        <div class="bg-crimson rounded-xl p-3.5 shadow-sm text-center">
+          <div class="text-xs opacity-90 flex items-center justify-center gap-1"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> গতকালকের লাভ</div>
+          <div id="statYesterday" class="text-lg font-bold mt-1">৳0</div>
+        </div>
+      </div>
+
+      <!-- Menu Card -->
+      <div class="bg-crimson rounded-2xl text-white overflow-hidden shadow-md">
+        <button onclick="openMyProductsModal()" class="w-full px-4 py-3.5 flex items-center justify-between dashed-divider">
+          <span class="flex items-center gap-3 text-sm font-medium"><i data-lucide="package" class="w-5 h-5"></i> আমার পণ্য</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
+        </button>
+        <button onclick="openGiftModal()" class="w-full px-4 py-3.5 flex items-center justify-between dashed-divider">
+          <span class="flex items-center gap-3 text-sm font-medium"><i data-lucide="gift" class="w-5 h-5"></i> রেড প্যাকেট রিডেম্পশন</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
+        </button>
+        <button onclick="openBankModal()" class="w-full px-4 py-3.5 flex items-center justify-between dashed-divider">
+          <span class="flex items-center gap-3 text-sm font-medium"><i data-lucide="landmark" class="w-5 h-5"></i> ব্যাংক অ্যাকাউন্ট</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
+        </button>
+        <button onclick="openPassModal()" class="w-full px-4 py-3.5 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-sm font-medium"><i data-lucide="lock" class="w-5 h-5"></i> পাসওয়ার্ড পরিবর্তন</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 opacity-70"></i>
+        </button>
+      </div>
+
+      <button onclick="handleLogout()" class="w-full bg-crimson text-white py-3.5 rounded-full font-bold text-base shadow-md active:scale-95 transition">লগ আউট</button>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t flex justify-around py-2 z-40 shadow-lg">
+      <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-gray-500 text-[11px] font-medium">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i> প্রথম পাতা
+      </button>
+      <button onclick="switchTab('products')" id="nav-products" class="flex flex-col items-center text-gray-500 text-[11px] font-medium">
+        <i data-lucide="layers" class="w-5 h-5 mb-0.5"></i> পণ্য
+      </button>
+      <button onclick="switchTab('referral')" id="nav-referral" class="flex flex-col items-center text-gray-500 text-[11px] font-medium">
+        <i data-lucide="users" class="w-5 h-5 mb-0.5"></i> আমার দল
+      </button>
+      <button onclick="switchTab('news')" id="nav-news" class="flex flex-col items-center text-gray-500 text-[11px] font-medium">
+        <i data-lucide="newspaper" class="w-5 h-5 mb-0.5"></i> সংবাদ
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center text-crimson text-[11px] font-bold">
+        <i data-lucide="user" class="w-5 h-5 mb-0.5"></i> আমার
+      </button>
+    </nav>
+  </div>
+
+  <!-- TELEGRAM POPUP MODAL -->
+  <div id="telegramModal" class="hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-5 max-w-[440px] mx-auto">
+    <div class="w-full rounded-3xl p-6 text-center shadow-2xl relative border border-amber-200" style="background: linear-gradient(180deg, #fff6e5 0%, #fffdf9 100%);">
+      <button onclick="closeModal('telegramModal')" class="w-9 h-9 rounded-full border border-gray-300 bg-white flex items-center justify-center text-gray-700 absolute top-4 right-4 shadow-sm">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="text-3xl font-extrabold text-crimson tracking-tight mt-1">ROCK TEA</div>
+      <div class="text-[11px] text-amber-800 font-semibold mt-0.5">Premium Rewards, Better Experience</div>
+      <h3 class="text-lg font-bold text-gray-900 mt-3">Rock Tea Community</h3>
+      <p class="text-xs text-gray-500 mb-5">Stay connected with us!</p>
+
+      <div class="space-y-3">
+        <a href="https://t.me/+hNsKPD3AuVw3YjVl" target="_blank" rel="noopener noreferrer"
+           class="w-full py-3.5 px-4 rounded-2xl text-white font-bold text-sm flex items-center justify-between shadow-md active:scale-95 transition"
+           style="background: linear-gradient(90deg, #c1122e 0%, #e0314b 100%);">
+          <span class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center text-white"><i data-lucide="send" class="w-4 h-4"></i></span>
+            Join Our Official Channel
+          </span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+
+        <a href="https://t.me/+hNsKPD3AuVw3YjVl" target="_blank" rel="noopener noreferrer"
+           class="w-full py-3.5 px-4 rounded-2xl text-amber-950 font-bold text-sm flex items-center justify-between shadow-md active:scale-95 transition"
+           style="background: linear-gradient(90deg, #f3c669 0%, #e5a93c 100%);">
+          <span class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center text-white"><i data-lucide="send" class="w-4 h-4"></i></span>
+            Join Our Support Group
+          </span>
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+
+        <button onclick="closeModal('telegramModal')" class="w-full py-3 rounded-2xl bg-white border border-rose-200 text-gray-700 font-semibold text-sm active:scale-95 transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL SCREEN -->
+  <div id="adminPanel" class="hidden min-h-screen bg-gray-100 pb-10">
+    <div class="bg-gray-900 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow">
+      <div>
+        <h2 class="font-bold text-base">Rock Tea অ্যাডমিন প্যানেল</h2>
+        <p class="text-[11px] text-gray-300">website10@gmail.com</p>
+      </div>
+      <button onclick="logoutAdmin()" class="bg-crimson px-3 py-1.5 rounded-lg text-xs font-bold">লগ আউট</button>
+    </div>
+
+    <div class="grid grid-cols-3 bg-white border-b text-xs font-bold">
+      <button id="admTabReq" onclick="switchAdminTab('req')" class="py-3 border-b-2 border-crimson text-crimson">রিকোয়েস্ট</button>
+      <button id="admTabUsers" onclick="switchAdminTab('users')" class="py-3 text-gray-500">সদস্য তালিকা</button>
+      <button id="admTabGift" onclick="switchAdminTab('gift')" class="py-3 text-gray-500">গিফট কোড</button>
+    </div>
+
+    <div id="adm-req" class="p-4 space-y-3"><div id="adminRequestsList" class="space-y-3"></div></div>
+
+    <div id="adm-users" class="hidden p-4 space-y-3">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-3"></i>
+        <input id="adminUserSearch" oninput="renderAdminUsers()" type="text" placeholder="নম্বর বা আইডি দিয়ে সার্চ করুন..." class="w-full pl-10 pr-4 py-2.5 bg-white border rounded-xl text-sm focus:outline-none focus:border-crimson" />
+      </div>
+      <div id="adminUsersList" class="space-y-3"></div>
+    </div>
+
+    <div id="adm-gift" class="hidden p-4 space-y-4">
+      <form onsubmit="createGiftCode(event)" class="bg-white p-4 rounded-2xl shadow-sm space-y-3 border">
+        <h3 class="font-bold text-sm text-gray-800">নতুন গিফট কোড তৈরি করুন</h3>
+        <input id="newGiftCode" required placeholder="কোড নাম (যেমন: ROCK2026)" class="w-full px-3 py-2.5 border rounded-xl text-sm uppercase" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newGiftAmount" type="number" required placeholder="টাকার পরিমাণ (৳)" class="px-3 py-2.5 border rounded-xl text-sm" />
+          <input id="newGiftLimit" type="number" required value="20" placeholder="সর্বোচ্চ ইউজার" class="px-3 py-2.5 border rounded-xl text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-crimson text-white py-2.5 rounded-xl font-bold text-sm">গিফট কোড তৈরি করুন</button>
+      </form>
+      <div id="adminGiftList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="rechargeModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-gray-800">রিচার্জ (বিকাশ / নগদ)</h3>
+        <button onclick="closeModal('rechargeModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="rcBkash" onclick="selectRcMethod('bKash')" class="py-2.5 rounded-xl border-2 border-crimson bg-red-50 text-crimson font-bold text-sm">বিকাশ (bKash)</button>
+        <button id="rcNagad" onclick="selectRcMethod('Nagad')" class="py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm">নগদ (Nagad)</button>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl flex items-center justify-between">
+        <div>
+          <div id="rcNumLabel" class="text-[11px] text-gray-500 font-semibold">বিকাশ Send Money নম্বর:</div>
+          <div class="text-base font-bold text-gray-900">01832411994</div>
+        </div>
+        <button onclick="copyText('01832411994')" class="bg-crimson text-white px-3 py-1.5 rounded-lg text-xs font-bold">কপি</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+        <button onclick="document.getElementById('rcAmount').value=500" class="py-2 border border-crimson text-crimson rounded-lg">৳500</button>
+        <button onclick="document.getElementById('rcAmount').value=1000" class="py-2 border border-crimson text-crimson rounded-lg">৳1,000</button>
+        <button onclick="document.getElementById('rcAmount').value=2000" class="py-2 border border-crimson text-crimson rounded-lg">৳2,000</button>
+      </div>
+      <input id="rcAmount" type="number" placeholder="টাকার পরিমাণ লিখুন" class="w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:border-crimson" />
+      <input id="rcTrx" type="text" placeholder="ট্রানজেকশন আইডি (Transaction ID) লিখুন" class="w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:border-crimson" />
+      <button onclick="submitRecharge()" class="w-full bg-crimson text-white py-3 rounded-full font-bold text-sm shadow">রিচার্জ রিকোয়েস্ট পাঠান</button>
+    </div>
+  </div>
+
+  <div id="giftModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">রেড প্যাকেট রিডেম্পশন</h3>
+        <button onclick="closeModal('giftModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="redeemCodeInput" type="text" placeholder="গিফট কোড লিখুন" class="w-full px-4 py-3 border rounded-xl uppercase text-sm focus:outline-none focus:border-crimson" />
+      <button onclick="redeemGiftCode()" class="w-full bg-crimson text-white py-3 rounded-full font-bold text-sm">রিডিম করুন</button>
+    </div>
+  </div>
+
+  <div id="bankModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">বিকাশ / নগদ নম্বর সেভ করুন</h3>
+        <button onclick="closeModal('bankModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="bankNumInput" type="tel" placeholder="01XXXXXXXXX" class="w-full px-4 py-3 border rounded-xl text-sm" />
+      <button onclick="saveBankNum()" class="w-full bg-crimson text-white py-3 rounded-full font-bold text-sm">সেভ করুন</button>
+    </div>
+  </div>
+
+  <div id="passModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">পাসওয়ার্ড পরিবর্তন</h3>
+        <button onclick="closeModal('passModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="newPassInput" type="password" placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full px-4 py-3 border rounded-xl text-sm" />
+      <button onclick="changeUserPass()" class="w-full bg-crimson text-white py-3 rounded-full font-bold text-sm">আপডেট করুন</button>
+    </div>
+  </div>
+
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">তহবিলের বিবরণ</h3>
+        <button onclick="closeModal('historyModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="historyList" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="myProductsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg">আমার পণ্য</h3>
+        <button onclick="closeModal('myProductsModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="myProductsList" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <form onsubmit="handleAdminLogin(event)" class="bg-white w-full rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-gray-800">অ্যাডমিন লগইন</h3>
+        <button type="button" onclick="closeModal('adminLoginModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="admEmail" type="email" required placeholder="জিমেইল লিখুন" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+      <input id="admPass" type="password" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-4 py-2.5 border rounded-xl text-sm" />
+      <button type="submit" class="w-full bg-gray-900 text-white py-3 rounded-xl font-bold text-sm">প্রবেশ করুন</button>
+    </form>
+  </div>
+
+  <div id="adminEditUserModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 max-w-[440px] mx-auto">
+    <div class="bg-white w-full rounded-2xl p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">সদস্য তথ্য পরিবর্তন</h3>
+        <button onclick="closeModal('adminEditUserModal')" class="text-gray-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input type="hidden" id="editUserId" />
+      <div>
+        <label class="text-xs text-gray-500">নতুন মোবাইল নম্বর</label>
+        <input id="editUserPhone" type="tel" class="w-full px-3 py-2 border rounded-xl text-sm mt-1" />
+      </div>
+      <div>
+        <label class="text-xs text-gray-500">নতুন পাসওয়ার্ড</label>
+        <input id="editUserPass" type="text" class="w-full px-3 py-2 border rounded-xl text-sm mt-1" />
+      </div>
+      <button onclick="saveAdminUserEdit()" class="w-full bg-crimson text-white py-2.5 rounded-xl font-bold text-sm">আপডেট সেভ করুন</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[200] bg-gray-900 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-lg"></div>
+</div>
+
+<script>
+  const PRODUCTS = [
+    { id: 1, name: 'রক গ্রিন টি (১)', price: 500, daily: 35, days: 45, total: 1575, badge: 'জনপ্রিয়' },
+    { id: 2, name: 'রক গোল্ড ব্লেন্ড', price: 1200, daily: 85, days: 30, total: 2550, badge: 'VIP' },
+    { id: 3, name: 'রক ব্লাক টি প্রো', price: 2500, daily: 190, days: 30, total: 5700, badge: 'নতুন' },
+    { id: 4, name: 'রক মাসালা স্পেশাল', price: 5000, daily: 400, days: 35, total: 14000, badge: 'বেস্ট সেলার' },
+    { id: 5, name: 'রক রয়েল ওলং', price: 10000, daily: 850, days: 40, total: 34000, badge: 'VIP' },
+    { id: 6, name: 'রক ডায়মন্ড এস্টেট', price: 25000, daily: 2200, days: 45, total: 99000, badge: 'সুপার VIP' }
+  ];
+
+  const ADMIN_EMAIL = 'website10@gmail.com';
+  const ADMIN_PASS = 'Robiul11554';
+
+  function getDB() {
+    let db = JSON.parse(localStorage.getItem('rockTeaDB') || 'null');
+    if (!db) {
+      db = {
+        users: [{
+          id: '767566', phone: '01577742282', pass: '123456',
+          topup: 95, balance: 6.78, revenue: 5441.04, teamIncome: 255.20, today: 333.34, yesterday: 352.48,
+          walletNum: '', referredBy: '', plans: []
+        }],
+        requests: [],
+        gifts: [{ code: 'ROCK20', amount: 50, limit: 20, claimedBy: [] }]
+      };
+      localStorage.setItem('rockTeaDB', JSON.stringify(db));
+    }
+    return db;
+  }
+
+  function saveDB(db) { localStorage.setItem('rockTeaDB', JSON.stringify(db)); }
+  function getCurrentUser() {
+    const uid = localStorage.getItem('rockTeaSession');
+    if (!uid) return null;
+    return getDB().users.find(u => u.id === uid) || null;
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2500);
+  }
+
+  function copyText(txt) {
+    navigator.clipboard.writeText(txt).then(() => toast('কপি হয়েছে: ' + txt)).catch(() => toast('কপি হয়েছে'));
+  }
+
+  function openTelegramModal() {
+    document.getElementById('telegramModal').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  // SPLASH & AUTO-LOGIN + TELEGRAM POPUP
+  window.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    setTimeout(() => {
+      document.getElementById('splashScreen').classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => document.getElementById('splashScreen').classList.add('hidden'), 400);
+      const user = getCurrentUser();
+      if (user) {
+        showMainApp(true);
+      } else {
+        document.getElementById('authScreen').classList.remove('hidden');
+        openTelegramModal();
+      }
+    }, 1100);
+  });
+
+  function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLoginBtn').className = isLogin ? 'py-2 rounded-lg font-semibold text-sm bg-crimson text-white transition' : 'py-2 rounded-lg font-semibold text-sm text-gray-600 transition';
+    document.getElementById('tabSignupBtn').className = !isLogin ? 'py-2 rounded-lg font-semibold text-sm bg-crimson text-white transition' : 'py-2 rounded-lg font-semibold text-sm text-gray-600 transition';
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const phone = document.getElementById('loginPhone').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const user = getDB().users.find(u => u.phone === phone && u.pass === pass);
+    if (!user) return toast('ভুল নম্বর অথবা পাসওয়ার্ড!');
+    localStorage.setItem('rockTeaSession', user.id);
+    showMainApp(true);
+  }
+
+  function handleSignup(e) {
+    e.preventDefault();
+    const phone = document.getElementById('signupPhone').value.trim();
+    const pass = document.getElementById('signupPass').value.trim();
+    const ref = document.getElementById('signupRef').value.trim();
+    const db = getDB();
+    if (db.users.some(u => u.phone === phone)) return toast('এই নম্বরে আগেই অ্যাকাউন্ট আছে!');
+    const newId = String(Math.floor(100000 + Math.random() * 900000));
+    db.users.push({
+      id: newId, phone, pass, topup: 0, balance: 0, revenue: 0, teamIncome: 0, today: 0, yesterday: 0,
+      walletNum: '', referredBy: ref, plans: []
+    });
+    saveDB(db);
+    localStorage.setItem('rockTeaSession', newId);
+    toast('অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!');
+    showMainApp(true);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('rockTeaSession');
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+    toast('সফলভাবে লগ আউট হয়েছে');
+  }
+
+  function showMainApp(showTg = false) {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    renderUserUI();
+    renderProducts();
+    switchTab('profile');
+    if (showTg) openTelegramModal();
+  }
+
+  function switchTab(tab) {
+    ['home','products','referral','news','profile','withdraw'].forEach(t => {
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      const nav = document.getElementById('nav-' + t);
+      if (nav) nav.className = (t === tab) ? 'flex flex-col items-center text-crimson text-[11px] font-bold' : 'flex flex-col items-center text-gray-500 text-[11px] font-medium';
+    });
+    if (tab === 'referral') renderReferral();
+    if (tab === 'withdraw') updateWdUI();
+    lucide.createIcons();
+  }
+
+  function renderUserUI() {
+    const u = getCurrentUser();
+    if (!u) return;
+    document.getElementById('profPhone').textContent = u.phone.startsWith('88') ? u.phone : '88' + u.phone;
+    document.getElementById('profId').textContent = 'ID: ' + u.id;
+    document.getElementById('statTopup').textContent = '৳' + u.topup.toFixed(0);
+    document.getElementById('statBalance').textContent = '৳' + u.balance.toFixed(2);
+    document.getElementById('statRevenue').textContent = '৳' + u.revenue.toFixed(2);
+    document.getElementById('statTeamIncome').textContent = '৳' + u.teamIncome.toFixed(2);
+    document.getElementById('statToday').textContent = '৳' + u.today.toFixed(2);
+    document.getElementById('statYesterday').textContent = '৳' + u.yesterday.toFixed(2);
+  }
+
+  function productCardHTML(p) {
+    return `
+      <div class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-crimson text-white flex items-center justify-center"><i data-lucide="coffee" class="w-6 h-6"></i></div>
+            <div>
+              <div class="font-bold text-gray-800">${p.name}</div>
+              <div class="text-xs text-gray-500 font-semibold">মূল্য: ৳${p.price}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${p.badge}</span>
+        </div>
+        <div class="grid grid-cols-3 bg-gray-50 rounded-xl p-2.5 text-center text-xs">
+          <div><div class="text-gray-400">দৈনিক আয়</div><div class="font-bold text-gray-800">৳${p.daily}</div></div>
+          <div><div class="text-gray-400">মেয়াদ</div><div class="font-bold text-gray-800">${p.days} দিন</div></div>
+          <div><div class="text-gray-400">মোট আয়</div><div class="font-bold text-crimson">৳${p.total}</div></div>
+        </div>
+        <button onclick="buyProduct(${p.id})" class="w-full bg-crimson text-white py-2.5 rounded-full font-bold text-sm active:scale-95 transition">এখনই বিনিয়োগ করুন</button>
+      </div>`;
+  }
+
+  function renderProducts() {
+    document.getElementById('productsList').innerHTML = PRODUCTS.map(productCardHTML).join('');
+    document.getElementById('homeFeaturedProducts').innerHTML = PRODUCTS.slice(0, 2).map(productCardHTML).join('');
+    lucide.createIcons();
+  }
+
+  function buyProduct(pid) {
+    const p = PRODUCTS.find(x => x.id === pid);
+    const db = getDB();
+    const u = db.users.find(x => x.id === getCurrentUser().id);
+    if (u.topup < p.price) return toast('পর্যাপ্ত টপ-আপ ব্যালেন্স নেই! রিচার্জ করুন।');
+    u.topup -= p.price;
+    u.plans.push({ name: p.name, price: p.price, daily: p.daily, date: new Date().toLocaleDateString('bn-BD') });
+    saveDB(db);
+    renderUserUI();
+    toast(p.name + ' সফলভাবে ক্রয় হয়েছে!');
+  }
+
+  let rcMethod = 'bKash';
+  function openRechargeModal() { document.getElementById('rechargeModal').classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function selectRcMethod(m) {
+    rcMethod = m;
+    document.getElementById('rcBkash').className = m === 'bKash' ? 'py-2.5 rounded-xl border-2 border-crimson bg-red-50 text-crimson font-bold text-sm' : 'py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm';
+    document.getElementById('rcNagad').className = m === 'Nagad' ? 'py-2.5 rounded-xl border-2 border-crimson bg-red-50 text-crimson font-bold text-sm' : 'py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm';
+    document.getElementById('rcNumLabel').textContent = (m === 'bKash' ? 'বিকাশ' : 'নগদ') + ' Send Money নম্বর:';
+  }
+
+  function submitRecharge() {
+    const amt = Number(document.getElementById('rcAmount').value);
+    const trx = document.getElementById('rcTrx').value.trim();
+    if (!amt || amt < 100) return toast('সঠিক টাকার পরিমাণ লিখুন');
+    if (!trx) return toast('ট্রানজেকশন আইডি অবশ্যই লিখুন');
+    const u = getCurrentUser();
+    const db = getDB();
+    db.requests.unshift({ id: Date.now(), userId: u.id, phone: u.phone, type: 'রিচার্জ', method: rcMethod, amount: amt, info: 'TrxID: ' + trx, status: 'Pending' });
+    saveDB(db);
+    closeModal('rechargeModal');
+    document.getElementById('rcAmount').value = '';
+    document.getElementById('rcTrx').value = '';
+    toast('রিচার্জ রিকোয়েস্ট অ্যাডমিনের কাছে পাঠানো হয়েছে!');
+  }
+
+  let wdMethod = 'bKash';
+  function selectWithdrawMethod(m) {
+    wdMethod = m;
+    document.getElementById('wdMethodBkash').className = m === 'bKash' ? 'p-4 rounded-2xl border-2 border-amber-500 bg-amber-100/70 flex flex-col items-center gap-1 transition' : 'p-4 rounded-2xl border-2 border-gray-200 bg-white flex flex-col items-center gap-1 transition';
+    document.getElementById('wdMethodNagad').className = m === 'Nagad' ? 'p-4 rounded-2xl border-2 border-amber-500 bg-amber-100/70 flex flex-col items-center gap-1 transition' : 'p-4 rounded-2xl border-2 border-gray-200 bg-white flex flex-col items-center gap-1 transition';
+    document.getElementById('wdBadge').textContent = m === 'bKash' ? 'bK' : 'নগদ';
+    document.getElementById('wdBadge').className = m === 'bKash' ? 'w-9 h-9 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center' : 'w-9 h-9 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center';
+    document.getElementById('wdLabel').textContent = m.toUpperCase();
+  }
+
+  function updateWdUI() {
+    const u = getCurrentUser();
+    document.getElementById('wdSavedNum').textContent = u.walletNum || 'সেট করা হয়নি';
+    document.getElementById('wdAvailableBal').textContent = '৳' + u.balance.toFixed(2);
+    updateWdCalc();
+  }
+
+  function setWdAmount(v) { document.getElementById('wdAmountInput').value = v; updateWdCalc(); }
+  function setWdAll() { document.getElementById('wdAmountInput').value = Math.floor(getCurrentUser().balance); updateWdCalc(); }
+  function updateWdCalc() {
+    const amt = Number(document.getElementById('wdAmountInput').value || 0);
+    const fee = amt * 0.10;
+    const net = Math.max(0, amt - fee);
+    document.getElementById('wdFeeText').textContent = '-৳' + fee.toFixed(2);
+    document.getElementById('wdNetText').textContent = '৳' + net.toFixed(2);
+  }
+
+  function submitWithdraw() {
+    const u = getCurrentUser();
+    const amt = Number(document.getElementById('wdAmountInput').value);
+    if (!u.walletNum) return toast('আগে Edit বাটনে ক্লিক করে বিকাশ/নগদ নম্বর সেভ করুন!');
+    if (!amt || amt < 160) return toast('ন্যূনতম উত্তোলন ৳160');
+    if (amt > u.balance) return toast('পর্যাপ্ত ব্যালেন্স ওয়ালেট নেই!');
+    const db = getDB();
+    const userObj = db.users.find(x => x.id === u.id);
+    userObj.balance -= amt;
+    db.requests.unshift({ id: Date.now(), userId: u.id, phone: u.phone, type: 'উত্তোলন', method: wdMethod, amount: amt, info: `${wdMethod}: ${u.walletNum} (প্রাপ্ত: ৳${(amt*0.9).toFixed(2)})`, status: 'Pending' });
+    saveDB(db);
+    renderUserUI();
+    updateWdUI();
+    document.getElementById('wdAmountInput').value = '';
+    toast('উত্তোলন রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!');
+  }
+
+  function renderReferral() {
+    const u = getCurrentUser();
+    const db = getDB();
+    const link = `${location.origin}${location.pathname}?ref=${u.id}`;
+    document.getElementById('userRefLinkText').textContent = link;
+    const referred = db.users.filter(x => x.referredBy === u.id);
+    document.getElementById('refCount').textContent = referred.length;
+    document.getElementById('refTarget').textContent = `${referred.length}/12`;
+    document.getElementById('refCommission').textContent = '৳' + u.teamIncome.toFixed(0);
+    document.getElementById('referredUsersList').innerHTML = referred.length
+      ? referred.map(r => `<div class="flex justify-between p-2 bg-gray-50 rounded-lg"><span>ID: ${r.id} (${r.phone})</span><span class="text-emerald-600 font-bold">সক্রিয়</span></div>`).join('')
+      : '<div class="text-center py-3 text-gray-400">এখনো কেউ আপনার রেফারে যুক্ত হয়নি</div>';
+  }
+  function copyRefLink() { copyText(document.getElementById('userRefLinkText').textContent); }
+  function toggleRefSubTab(n) {
+    document.getElementById('refSubTab1').className = n === 1 ? 'py-3 bg-crimson text-white flex items-center justify-center gap-1' : 'py-3 bg-red-50 text-crimson flex items-center justify-center gap-1';
+    document.getElementById('refSubTab2').className = n === 2 ? 'py-3 bg-crimson text-white flex items-center justify-center gap-1' : 'py-3 bg-red-50 text-crimson flex items-center justify-center gap-1';
+  }
+
+  function openGiftModal() { document.getElementById('giftModal').classList.remove('hidden'); }
+  function redeemGiftCode() {
+    const code = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
+    const db = getDB();
+    const u = db.users.find(x => x.id === getCurrentUser().id);
+    const gift = db.gifts.find(g => g.code === code);
+    if (!gift) return toast('ভুল গিফট কোড!');
+    if (gift.claimedBy.includes(u.id)) return toast('আপনি এই কোড আগেই ব্যবহার করেছেন!');
+    if (gift.claimedBy.length >= gift.limit) return toast('এই গিফট কোডের লিমিট শেষ!');
+    gift.claimedBy.push(u.id);
+    u.balance += gift.amount;
+    saveDB(db);
+    renderUserUI();
+    closeModal('giftModal');
+    toast(`অভিনন্দন! আপনি ৳${gift.amount} বোনাস পেয়েছেন!`);
+  }
+
+  function openBankModal() { document.getElementById('bankModal').classList.remove('hidden'); }
+  function saveBankNum() {
+    const num = document.getElementById('bankNumInput').value.trim();
+    if (!num) return toast('সঠিক নম্বর লিখুন');
+    const db = getDB();
+    db.users.find(x => x.id === getCurrentUser().id).walletNum = num;
+    saveDB(db);
+    closeModal('bankModal');
+    updateWdUI();
+    toast('নম্বর সফলভাবে সেভ হয়েছে!');
+  }
+
+  function openPassModal() { document.getElementById('passModal').classList.remove('hidden'); }
+  function changeUserPass() {
+    const np = document.getElementById('newPassInput').value.trim();
+    if (np.length < 4) return toast('কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড দিন');
+    const db = getDB();
+    db.users.find(x => x.id === getCurrentUser().id).pass = np;
+    saveDB(db);
+    closeModal('passModal');
+    toast('পাসওয়ার্ড পরিবর্তন হয়েছে!');
+  }
+
+  function openHistoryModal() {
+    const u = getCurrentUser();
+    const reqs = getDB().requests.filter(r => r.userId === u.id);
+    document.getElementById('historyList').innerHTML = reqs.length
+      ? reqs.map(r => `<div class="p-3 border rounded-xl flex justify-between"><div><div class="font-bold">${r.type} (${r.method})</div><div class="text-gray-500">${r.info}</div></div><div class="text-right"><div class="font-bold">৳${r.amount}</div><div class="font-bold ${r.status==='Approved'?'text-emerald-600':r.status==='Rejected'?'text-red-600':'text-amber-600'}">${r.status}</div></div></div>`).join('')
+      : '<div class="text-center py-4 text-gray-400">কোনো লেনদেনের রেকর্ড নেই</div>';
+    document.getElementById('historyModal').classList.remove('hidden');
+  }
+
+  function openMyProductsModal() {
+    const u = getCurrentUser();
+    document.getElementById('myProductsList').innerHTML = u.plans.length
+      ? u.plans.map(p => `<div class="p-3 border rounded-xl flex justify-between"><div><div class="font-bold">${p.name}</div><div class="text-gray-500">দৈনিক আয়: ৳${p.daily}</div></div><div class="text-gray-400">${p.date}</div></div>`).join('')
+      : '<div class="text-center py-4 text-gray-400">আপনার কোনো সক্রিয় পণ্য নেই</div>';
+    document.getElementById('myProductsModal').classList.remove('hidden');
+  }
+
+  // ADMIN PANEL
+  function openAdminLoginModal() { document.getElementById('adminLoginModal').classList.remove('hidden'); }
+  function handleAdminLogin(e) {
+    e.preventDefault();
+    const em = document.getElementById('admEmail').value.trim();
+    const pw = document.getElementById('admPass').value.trim();
+    if (em === ADMIN_EMAIL && pw === ADMIN_PASS) {
+      closeModal('adminLoginModal');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      switchAdminTab('req');
+    } else {
+      toast('অ্যাডমিন জিমেইল বা পাসওয়ার্ড ভুল!');
+    }
+  }
+  function logoutAdmin() {
+    document.getElementById('adminPanel').classList.add('hidden');
+    if (getCurrentUser()) showMainApp(false);
+    else document.getElementById('authScreen').classList.remove('hidden');
+  }
+
+  function switchAdminTab(tab) {
+    ['req','users','gift'].forEach(t => {
+      document.getElementById('adm-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1)).className = t === tab ? 'py-3 border-b-2 border-crimson text-crimson' : 'py-3 text-gray-500';
+    });
+    if (tab === 'req') renderAdminRequests();
+    if (tab === 'users') renderAdminUsers();
+    if (tab === 'gift') renderAdminGifts();
+  }
+
+  function renderAdminRequests() {
+    const reqs = getDB().requests;
+    document.getElementById('adminRequestsList').innerHTML = reqs.length
+      ? reqs.map(r => `
+        <div class="bg-white p-3.5 rounded-xl border shadow-sm space-y-2 text-xs">
+          <div class="flex justify-between font-bold">
+            <span>${r.type} • ${r.method} (৳${r.amount})</span>
+            <span class="${r.status==='Approved'?'text-emerald-600':r.status==='Rejected'?'text-red-600':'text-amber-600'}">${r.status}</span>
+          </div>
+          <div class="text-gray-600">ID: ${r.userId} | নম্বর: ${r.phone}</div>
+          <div class="text-gray-500">${r.info}</div>
+          ${r.status === 'Pending' ? `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="handleReq(${r.id},'Approved')" class="bg-emerald-600 text-white py-2 rounded-lg font-bold">Approve</button>
+              <button onclick="handleReq(${r.id},'Rejected')" class="bg-red-600 text-white py-2 rounded-lg font-bold">Reject</button>
+            </div>` : ''}
+        </div>`).join('')
+      : '<div class="text-center py-8 text-gray-400 text-sm">কোনো রিকোয়েস্ট নেই</div>';
+  }
+
+  function handleReq(id, status) {
+    const db = getDB();
+    const r = db.requests.find(x => x.id === id);
+    if (!r || r.status !== 'Pending') return;
+    r.status = status;
+    const u = db.users.find(x => x.id === r.userId);
+    if (u) {
+      if (r.type === 'রিচার্জ' && status === 'Approved') u.topup += r.amount;
+      if (r.type === 'উত্তোলন' && status === 'Rejected') u.balance += r.amount;
+    }
+    saveDB(db);
+    renderAdminRequests();
+    toast('স্ট্যাটাস আপডেট হয়েছে: ' + status);
+  }
+
+  function renderAdminUsers() {
+    const q = (document.getElementById('adminUserSearch').value || '').trim().toLowerCase();
+    const users = getDB().users.filter(u => u.phone.toLowerCase().includes(q) || u.id.toLowerCase().includes(q));
+    document.getElementById('adminUsersList').innerHTML = users.map(u => `
+      <div class="bg-white p-3.5 rounded-xl border shadow-sm flex items-center justify-between text-xs">
+        <div class="space-y-0.5">
+          <div class="font-bold text-gray-900">ID: ${u.id} | নম্বর: ${u.phone}</div>
+          <div class="text-gray-500">পাসওয়ার্ড: <b class="text-crimson">${u.pass}</b></div>
+          <div class="text-gray-500">টপ-আপ: ৳${u.topup} | ব্যালেন্স: ৳${u.balance.toFixed(2)}</div>
+        </div>
+        <button onclick="openAdminEditUser('${u.id}')" class="bg-gray-900 text-white px-3 py-1.5 rounded-lg font-bold">Edit</button>
+      </div>`).join('');
+  }
+
+  function openAdminEditUser(uid) {
+    const u = getDB().users.find(x => x.id === uid);
+    document.getElementById('editUserId').value = u.id;
+    document.getElementById('editUserPhone').value = u.phone;
+    document.getElementById('editUserPass').value = u.pass;
+    document.getElementById('adminEditUserModal').classList.remove('hidden');
+  }
+
+  function saveAdminUserEdit() {
+    const uid = document.getElementById('editUserId').value;
+    const db = getDB();
+    const u = db.users.find(x => x.id === uid);
+    u.phone = document.getElementById('editUserPhone').value.trim();
+    u.pass = document.getElementById('editUserPass').value.trim();
+    saveDB(db);
+    closeModal('adminEditUserModal');
+    renderAdminUsers();
+    toast('সদস্যের তথ্য সফলভাবে আপডেট হয়েছে!');
+  }
+
+  function createGiftCode(e) {
+    e.preventDefault();
+    const code = document.getElementById('newGiftCode').value.trim().toUpperCase();
+    const amount = Number(document.getElementById('newGiftAmount').value);
+    const limit = Number(document.getElementById('newGiftLimit').value) || 20;
+    const db = getDB();
+    db.gifts.unshift({ code, amount, limit, claimedBy: [] });
+    saveDB(db);
+    e.target.reset();
+    document.getElementById('newGiftLimit').value = 20;
+    renderAdminGifts();
+    toast('নতুন গিফট কোড তৈরি হয়েছে!');
+  }
+
+  function renderAdminGifts() {
+    document.getElementById('adminGiftList').innerHTML = getDB().gifts.map(g => `
+      <div class="bg-white p-3 rounded-xl border flex justify-between items-center text-xs">
+        <div>
+          <div class="font-bold text-crimson">${g.code} (৳${g.amount})</div>
+          <div class="text-gray-500">ব্যবহৃত: ${g.claimedBy.length} / ${g.limit} জন</div>
+        </div>
+        <button onclick="copyText('${g.code}')" class="bg-gray-100 px-2.5 py-1 rounded font-bold">কপি</button>
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>
